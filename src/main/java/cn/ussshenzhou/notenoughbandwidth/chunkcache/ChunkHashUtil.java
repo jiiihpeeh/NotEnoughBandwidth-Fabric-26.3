@@ -91,8 +91,13 @@ public final class ChunkHashUtil {
         // BlockEntityTagOutput is a @FunctionalInterface with accept(BlockPos, BlockEntityType<?>, CompoundTag).
         record BE(BlockPos pos, BlockEntityType<?> type, CompoundTag nbt) {}
         var entities = new ArrayList<BE>();
-        chunkData.getBlockEntitiesTagsConsumer(chunkX, chunkZ).accept((pos, type, nbt) ->
+        //#if MC>=260300
+        chunkData.forEachBlockEntityTag(chunkX, chunkZ, (pos, type, nbt) ->
                 entities.add(new BE(pos.immutable(), type, nbt)));
+        //#else
+        //$$ chunkData.getBlockEntitiesTagsConsumer(chunkX, chunkZ).accept((pos, type, nbt) ->
+        //$$         entities.add(new BE(pos.immutable(), type, nbt)));
+        //#endif
         entities.sort(Comparator.<BE>comparingInt(e -> e.pos.getX())
                 .thenComparingInt(e -> e.pos.getY())
                 .thenComparingInt(e -> e.pos.getZ()));

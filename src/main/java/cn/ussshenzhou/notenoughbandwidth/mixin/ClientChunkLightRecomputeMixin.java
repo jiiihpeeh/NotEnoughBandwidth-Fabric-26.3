@@ -23,10 +23,17 @@ public class ClientChunkLightRecomputeMixin {
     //$$ private void nebRecomputeStrippedLight(int x, int z, ClientboundLightUpdatePacketData lightData, CallbackInfo ci) {
     //#endif
         if (!NotEnoughBandwidthConfig.get().lightStripEnabled) return;
-        if (!lightData.getSkyYMask().isEmpty() || !lightData.getBlockYMask().isEmpty()
-                || !lightData.getEmptySkyYMask().isEmpty() || !lightData.getEmptyBlockYMask().isEmpty()) {
+        //#if MC>=260300
+        if (!lightData.skyYMask().isEmpty() || !lightData.blockYMask().isEmpty()
+                || !lightData.emptySkyYMask().isEmpty() || !lightData.emptyBlockYMask().isEmpty()) {
             return;
         }
+        //#else
+        //$$ if (!lightData.getSkyYMask().isEmpty() || !lightData.getBlockYMask().isEmpty()
+        //$$         || !lightData.getEmptySkyYMask().isEmpty() || !lightData.getEmptyBlockYMask().isEmpty()) {
+        //$$     return;
+        //$$ }
+        //#endif
 
         ClientPacketListener handler = (ClientPacketListener) (Object) this;
         ClientLevel world = handler.getLevel();

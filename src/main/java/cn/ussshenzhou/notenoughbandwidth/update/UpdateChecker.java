@@ -18,9 +18,9 @@ public class UpdateChecker {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("NEB-Update");
     private static final String API_URL =
-            "https://api.github.com/repos/RMS-Server/NotEnoughBandwidth/releases/latest";
+            "https://api.github.com/repos/Conflux-Union/NotEnoughBandwidth/releases/latest";
     private static final String RELEASES_PAGE =
-            "https://github.com/RMS-Server/NotEnoughBandwidth/releases";
+            "https://github.com/Conflux-Union/NotEnoughBandwidth/releases";
 
     private static volatile UpdateInfo updateInfo = null;
     private static CompletableFuture<Void> checkFuture = null;
@@ -59,6 +59,7 @@ public class UpdateChecker {
         try {
             HttpClient client = HttpClient.newBuilder()
                     .connectTimeout(Duration.ofSeconds(10))
+                    .followRedirects(HttpClient.Redirect.NORMAL)
                     .build();
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(API_URL))

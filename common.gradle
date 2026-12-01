@@ -198,6 +198,7 @@ if (isMainProject) {
                     project.delete(new File(runDirClient, 'servers.dat'))
                     project.delete(new File(runDirClient, 'servers.dat_old'))
                     project.delete(new File(runDirClient, 'neb-chunk-cache'))
+                    project.delete(new File(runDirClient, 'neb_cache'))
                     new File(runDir, 'eula.txt').text = "eula=true\n"
                     def threshold = (mode == 'zlib') ? '256' : '-1'
                     new File(runDir, 'server.properties').text = """\

@@ -114,7 +114,9 @@ public class PacketAggregationPacket implements CustomPacketPayload {
             }
 
             int rawSize = rawBuf.readableBytes();
-            if (DictionaryManager.isSampling()) {
+            // Chunk batches regularly exceed the 16 KiB sample cap; check before
+            // allocating a throwaway copy of every aggregate during sampling.
+            if (DictionaryManager.isSampling() && rawSize <= DictionaryManager.getMaxSampleSize()) {
                 byte[] sample = new byte[rawSize];
                 rawBuf.getBytes(rawBuf.readerIndex(), sample);
                 DictionaryManager.collectSample(sample);

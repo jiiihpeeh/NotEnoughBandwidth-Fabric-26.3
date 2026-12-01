@@ -17,6 +17,8 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 //$$ import net.minecraft.network.FriendlyByteBuf;
 //#endif
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
+import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
+import net.minecraft.network.protocol.game.ClientboundLightUpdatePacketData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.Mixin;
@@ -52,13 +54,22 @@ public class ClientChunkCacheMixin {
         var handler = (ClientPacketListener) (Object) this;
         var registryManager = handler.registryAccess();
 
-        var chunkData = packet.getChunkData();
-        var lightData = packet.getLightData();
+        //#if MC>=260300
+        ClientboundLevelChunkPacketData chunkData = packet.chunkData();
+        ClientboundLightUpdatePacketData lightData = packet.lightData();
+        int x = packet.x();
+        int z = packet.z();
+        //#else
+        //$$ var chunkData = packet.getChunkData();
+        //$$ var lightData = packet.getLightData();
+        //$$ int x = packet.getX();
+        //$$ int z = packet.getZ();
+        //#endif
 
         // Serialize on a background thread so DB write doesn't block.
         CACHE_WRITER.execute(() -> {
             long hash = ChunkHashUtil.compute(chunkData, registryManager,
-                    "CLIENT", packet.getX(), packet.getZ()).hash();
+                    "CLIENT", x, z).hash();
             // Only write if not already cached (avoid pointless re-writes for re-entered areas).
             if (ChunkCacheManager.getClientCachedChunk(hash) != null) return;
 
@@ -69,8 +80,13 @@ public class ClientChunkCacheMixin {
             //$$ var buf = new FriendlyByteBuf(inner);
             //#endif
             try {
-                chunkData.write(buf);
-                lightData.write(buf);
+                //#if MC>=260300
+                ClientboundLevelChunkPacketData.STREAM_CODEC.encode(buf, chunkData);
+                ClientboundLightUpdatePacketData.STREAM_CODEC.encode(buf, lightData);
+                //#else
+                //$$ chunkData.write(buf);
+                //$$ lightData.write(buf);
+                //#endif
                 byte[] bytes = new byte[buf.readableBytes()];
                 buf.readBytes(bytes);
                 ChunkCacheManager.cacheChunk(hash, bytes);

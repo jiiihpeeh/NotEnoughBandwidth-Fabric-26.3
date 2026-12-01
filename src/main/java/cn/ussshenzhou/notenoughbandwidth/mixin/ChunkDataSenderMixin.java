@@ -72,8 +72,13 @@ public class ChunkDataSenderMixin {
             return;
         }
 
-        ChunkHashUtil.Result result = ChunkHashUtil.compute(packet.getChunkData(), world.registryAccess(),
+        //#if MC>=260300
+        ChunkHashUtil.Result result = ChunkHashUtil.compute(packet.chunkData(), world.registryAccess(),
                 "SERVER", chunk.getPos().x(), chunk.getPos().z());
+        //#else
+        //$$ ChunkHashUtil.Result result = ChunkHashUtil.compute(packet.getChunkData(), world.registryAccess(),
+        //$$         "SERVER", chunk.getPos().x(), chunk.getPos().z());
+        //#endif
 
         if (ChunkCacheManager.serverMightHaveChunk(connection, result.hash())) {
             handler.send(new ClientboundCustomPayloadPacket(

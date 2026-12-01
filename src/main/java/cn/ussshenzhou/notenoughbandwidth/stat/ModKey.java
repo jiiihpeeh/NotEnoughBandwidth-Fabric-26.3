@@ -10,7 +10,11 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
+//#if MC>=260300
+import com.mojang.blaze3d.platform.InputConstants;
+//#else
+//$$ import org.lwjgl.glfw.GLFW;
+//#endif
 
 public class ModKey {
     private static KeyMapping statKey;
@@ -23,7 +27,11 @@ public class ModKey {
     public static void register() {
         var mapping = new KeyMapping(
                 "key.neb.stat",
-                GLFW.GLFW_KEY_N,
+                //#if MC>=260300
+                InputConstants.KEY_N,
+                //#else
+                //$$ GLFW.GLFW_KEY_N,
+                //#endif
                 //#if MC>=12110
                 NEB_CATEGORY
                 //#else

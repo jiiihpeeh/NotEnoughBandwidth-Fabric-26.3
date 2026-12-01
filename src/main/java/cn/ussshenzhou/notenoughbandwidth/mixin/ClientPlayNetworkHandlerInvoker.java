@@ -14,8 +14,10 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(ClientPacketListener.class)
 public interface ClientPlayNetworkHandlerInvoker {
 
-    @Invoker("updateLevelChunk")
-    void nebLoadChunk(int x, int z, ClientboundLevelChunkPacketData chunkData);
+    //#if MC<260300
+    //$$ @Invoker("updateLevelChunk")
+    //$$ void nebLoadChunk(int x, int z, ClientboundLevelChunkPacketData chunkData);
+    //#endif
 
     //#if MC>=12102
     @Invoker("applyLightData")

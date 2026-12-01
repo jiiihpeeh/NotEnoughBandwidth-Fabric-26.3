@@ -205,8 +205,13 @@ public class ModNetworking {
                 var buf = new RegistryFriendlyByteBuf(inner, registryManager);
                 int x = payload.chunkX();
                 int z = payload.chunkZ();
-                chunkData = new ClientboundLevelChunkPacketData(buf, x, z);
-                lightData = new ClientboundLightUpdatePacketData(buf, x, z);
+                //#if MC>=260300
+                chunkData = ClientboundLevelChunkPacketData.STREAM_CODEC.decode(buf);
+                lightData = ClientboundLightUpdatePacketData.STREAM_CODEC.decode(buf);
+                //#else
+                //$$ chunkData = new ClientboundLevelChunkPacketData(buf, x, z);
+                //$$ lightData = new ClientboundLightUpdatePacketData(buf, x, z);
+                //#endif
             } catch (Exception e) {
                 LOGGER.error("Failed to deserialize cached chunk ({},{}), evicting corrupt entry and requesting full data",
                         payload.chunkX(), payload.chunkZ(), e);
@@ -223,8 +228,14 @@ public class ModNetworking {
             int z = payload.chunkZ();
             context.client().execute(() -> {
                 try {
-                    invoker.nebLoadChunk(x, z, chunkData);
                     var world = context.client().level;
+                    //#if MC>=260300
+                    if (world != null) {
+                        world.getChunkSource().replaceWithPacketData(x, z, chunkData);
+                    }
+                    //#else
+                    //$$ invoker.nebLoadChunk(x, z, chunkData);
+                    //#endif
                     if (world != null) {
                         // 26.1: ClientLevel.enqueueChunkUpdate is gone; just run on the client thread.
                         net.minecraft.client.Minecraft.getInstance().execute(() -> {

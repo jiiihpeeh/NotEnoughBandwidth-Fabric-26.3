@@ -34,14 +34,14 @@ public class NotEnoughBandwidthConfig implements TConfig {
         add("00000000-0000-0000-0000-000000000000");
     }};
     public boolean debugLog = false;
-    public int compressionLevel = 6;
+    public int compressionLevel = 9;
     public int contextLevel = 23;
     public int dccSizeLimit = 60;
     public int dccDistance = 5;
     public int dccTimeout = 60;
     public boolean chunkCacheEnabled = true;
     public int chunkCacheMaxSizeMB = 2048;
-    public boolean lightStripEnabled = false;
+    public boolean lightStripEnabled = true;
     public boolean checkUpdate = true;
     public String maxPacketSize = "4MB";
 

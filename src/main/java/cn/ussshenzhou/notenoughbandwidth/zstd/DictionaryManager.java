@@ -100,6 +100,11 @@ public class DictionaryManager {
         return SAMPLE_THRESHOLD;
     }
 
+    /** Upper bound for a single training sample; larger aggregates are not copied. */
+    public static int getMaxSampleSize() {
+        return MAX_SAMPLE_SIZE;
+    }
+
     public static void collectSample(byte[] raw) {
         if (!isSampling() || raw.length > MAX_SAMPLE_SIZE) {
             return;
